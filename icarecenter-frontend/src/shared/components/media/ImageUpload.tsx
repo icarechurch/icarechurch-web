@@ -11,6 +11,7 @@ interface ImageUploadProps {
   folder?: string;
   showInput?: boolean;
   imageClassName?: string;
+  compress?: boolean;
 }
 
 export function ImageUpload({
@@ -19,6 +20,7 @@ export function ImageUpload({
   folder = "general",
   showInput = true,
   imageClassName = "h-32 w-full rounded-md border object-cover",
+  compress,
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -39,16 +41,21 @@ export function ImageUpload({
 
     setUploading(true);
     try {
+      const shouldCompress =
+        compress ?? (folder !== "giving" && folder !== "logos");
       const { publicUrl } = await storageService.uploadImage({
         file,
         bucket: "church-images",
         folder,
+        compress: shouldCompress,
       });
 
       onChange(publicUrl);
       toast.success("Image uploaded");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to upload");
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to upload",
+      );
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
