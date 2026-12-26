@@ -28,6 +28,7 @@ export const AdminGivingQRSection = ({
       </div>
 
       <ImageUpload
+        compress={false}
         folder="giving"
         imageClassName="h-52 w-full rounded-xl border border-border/70 bg-white object-contain p-3"
         onChange={onQrUrlChange}
