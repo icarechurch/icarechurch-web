@@ -1,9 +1,13 @@
 import { supabase } from "@/infrastructure/supabase/client";
+import { compressImageToTargetSize } from "@/shared/lib/image-compression";
+
+const UNCOMPRESSED_IMAGE_FOLDERS = new Set(["giving", "logos"]);
 
 export type UploadImageParams = {
   file: File;
   bucket: string;
   folder?: string;
+  compress?: boolean;
 };
 
 export type UploadImageResult = {
@@ -13,14 +17,22 @@ export type UploadImageResult = {
 
 export const storageService = {
   async uploadImage(params: UploadImageParams): Promise<UploadImageResult> {
-    const fileExt = params.file.name.split(".").pop();
+    const shouldCompress =
+      params.compress ?? !UNCOMPRESSED_IMAGE_FOLDERS.has(params.folder ?? "");
+    const fileToUpload = shouldCompress
+      ? await compressImageToTargetSize(params.file)
+      : params.file;
+
+    const fileExt = fileToUpload.name.split(".").pop() || "webp";
     const fileName = params.folder
       ? `${params.folder}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
       : `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
       .from(params.bucket)
-      .upload(fileName, params.file);
+      .upload(fileName, fileToUpload, {
+        contentType: fileToUpload.type || undefined,
+      });
 
     if (uploadError) {
       throw uploadError;

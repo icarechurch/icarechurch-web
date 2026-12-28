@@ -1,5 +1,5 @@
 import { Image as ImageIcon, Loader2, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AdminPageHeader } from "@/admin/components/AdminPageHeader";
 import { DashboardSkeleton } from "@/admin/components/DashboardSkeleton";
 import {
@@ -53,18 +53,37 @@ export function AdminGalleryPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const resetForm = () => {
     setTitle("");
     setDescription("");
     setSelectedFile(null);
     setIsUploading(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) {
-      setSelectedFile(e.target.files[0]);
+    const file = e.target.files?.[0];
+    if (!file) {
+      setSelectedFile(null);
+      return;
     }
+
+    if (!file.type.startsWith("image/")) {
+      toast({
+        title: UI_TEXT.uploadError.title,
+        description: "Please select an image file",
+        variant: "destructive",
+      });
+      e.target.value = "";
+      setSelectedFile(null);
+      return;
+    }
+
+    setSelectedFile(file);
   };
 
   const handleUpload = async (e: React.FormEvent) => {
@@ -208,6 +227,7 @@ export function AdminGalleryPage() {
                     accept="image/*"
                     id="image"
                     onChange={handleFileChange}
+                    ref={fileInputRef}
                     required
                     type="file"
                   />
