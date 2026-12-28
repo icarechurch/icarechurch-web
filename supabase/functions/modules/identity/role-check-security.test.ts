@@ -1,5 +1,5 @@
 const migrationUrl = new URL(
-  "../../../migrations/mainstream/20261228000002_limit_role_check_scope.sql",
+  "../../../migrations/20261228000002_limit_role_check_scope.sql",
   import.meta.url,
 );
 

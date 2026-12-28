@@ -1,5 +1,5 @@
 const migrationUrl = new URL(
-  "../../../migrations/mainstream/20261228000001_restrict_analytics_counter_rpc.sql",
+  "../../../migrations/20261228000001_restrict_analytics_counter_rpc.sql",
   import.meta.url,
 );
 
