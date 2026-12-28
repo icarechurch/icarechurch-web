@@ -50,19 +50,22 @@ YYYYMMDDHHMMSS_description.sql
 ### Using Supabase CLI
 
 ```bash
-# Link to your project
-supabase link --project-ref your-project-ref
+# Link to your project (once)
+npx supabase link --project-ref your-project-ref
 
-# Run all pending migrations
-supabase db push
+# Check and apply pending migrations without starting local Docker
+npx supabase migration list --remote
+npx supabase migration up --remote
 
-# Run migrations with confirmation
-supabase db push --confirm
 ```
+
+Supabase CLI reads deployable migrations directly from `supabase/migrations/`;
+it does not discover SQL files in nested directories. Keep new CLI migrations
+at the top level of that directory.
 
 ### Recommended Order
 
-Run migrations in chronological order based on their timestamp prefix. The first migration (`20251204021500_*`) must be run first as it creates core tables and functions.
+Run migrations in chronological order based on their timestamp prefix. The first migration (`20251204021458_*`) must be run first as it creates core tables and functions.
 
 ## Migration Timeline
 
@@ -70,8 +73,8 @@ Run migrations in chronological order based on their timestamp prefix. The first
 
 | Migration | Description |
 |-----------|-------------|
-| `20251204021500_*.sql` | Initial schema with core tables: ministries, events, service_times, church_info, user_roles |
-| `20251205045756_*.sql` | Additional initial configuration |
+| `20251204021458_*.sql` | Initial schema with core tables: ministries, events, service_times, church_info, user_roles |
+| `20251205045755_*.sql` | Additional initial configuration |
 
 ### Analytics System (December 5, 2024)
 
@@ -243,7 +246,7 @@ VALUES ('user-uuid', 'admin');
 
 ```bash
 # Format: YYYYMMDDHHMMSS_description.sql
-touch supabase/migrations/mainstream/20251227000000_add_new_feature.sql
+touch supabase/migrations/20261228000004_add_new_feature.sql
 ```
 
 ### Step 2: Write Migration SQL

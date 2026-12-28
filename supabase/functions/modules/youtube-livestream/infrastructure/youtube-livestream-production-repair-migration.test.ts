@@ -6,6 +6,10 @@ const migration = await Deno.readTextFile(
 );
 
 Deno.test("repairs the production livestream cache idempotently", () => {
+  if (migration.trimStart().startsWith("+")) {
+    throw new Error("Migration SQL must not start with a patch marker");
+  }
+
   for (
     const expected of [
       "CREATE TABLE IF NOT EXISTS public.youtube_livestream_status",

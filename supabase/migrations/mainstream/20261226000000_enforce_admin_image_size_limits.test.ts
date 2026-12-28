@@ -1,5 +1,5 @@
 const migrationUrl = new URL(
-  "./20261226000000_enforce_admin_image_size_limits.sql",
+  "../20261226000000_enforce_admin_image_size_limits.sql",
   import.meta.url,
 );
 
